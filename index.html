@@ -7,7 +7,8 @@
 <meta name="theme-color" content="#100F0E">
 <script>/* dark is the default for every first visit; only a saved
    choice switches to light, applied before paint to avoid a flash */
-(function(){try{if(window.localStorage.getItem("ms-theme")==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}})();</script>
+(function(){try{if(window.localStorage.getItem("ms-theme")==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}
+})();</script>
 <meta name="description" content="Mohammad Sohel — brand identity designer for startups & small businesses. Logo, brand identity, packaging and social media design from Chattogram, Bangladesh, working worldwide.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Mohammad Sohel — Brand Identity Designer">
@@ -108,6 +109,7 @@ h2.section{font-size:clamp(44px,4.6vw,92px);font-weight:500;letter-spacing:-.03e
 
 /* ---------- pill ---------- */
 .pill{
+  position:relative;isolation:isolate;overflow:hidden;
   display:inline-flex;align-items:center;justify-content:center;
   min-height:44px;padding:0 22px;border-radius:999px;
   background:var(--pill-bg);color:var(--pill-fg);
@@ -115,7 +117,39 @@ h2.section{font-size:clamp(44px,4.6vw,92px);font-weight:500;letter-spacing:-.03e
   border:1px solid transparent;cursor:pointer;font-family:inherit;
   transition:background .25s ease,color .25s ease,border-color .25s ease;
 }
-.pill:hover{background:transparent;color:var(--fg);border-color:var(--line)}
+/* fill sweep: a panel in the page colour wipes across on hover,
+   sitting above the pill background but below its label */
+.pill::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:var(--bg);transform:scaleX(0);transform-origin:left;
+  transition:transform .35s cubic-bezier(.22,1,.36,1);
+}
+.pill-outline::before{background:var(--pill-bg)}
+.pill:disabled::before{display:none}
+.pill:not(.consult-confirm):not(.pdf-download):not(#copyEmail):disabled::after{
+  width:0;margin-left:0;opacity:0;
+}
+/* arrow slides in on hover where it suits the action */
+.pill:not(.consult-confirm):not(.pdf-download):not(#copyEmail)::after{
+  content:"\2192";font-size:13px;line-height:1;
+  width:0;margin-left:0;opacity:0;overflow:hidden;flex:none;
+  transform:translateX(-6px);
+  transition:width .25s ease,margin-left .25s ease,opacity .25s ease,transform .25s ease;
+}
+@media (hover:hover) and (pointer:fine){
+  .pill:hover{color:var(--fg);border-color:var(--line)}
+  .pill:hover::before{transform:scaleX(1)}
+  .pill-outline:hover{color:var(--pill-fg);border-color:var(--pill-bg)}
+  .pill:not(.consult-confirm):not(.pdf-download):not(#copyEmail):hover::after{
+    width:14px;margin-left:8px;opacity:1;transform:none;
+  }
+}
+.pill:focus-visible::before{transform:scaleX(1)}
+.pill:focus-visible{color:var(--fg)}
+.pill-outline:focus-visible{color:var(--pill-fg)}
+.pill:not(.consult-confirm):not(.pdf-download):not(#copyEmail):focus-visible::after{
+  width:14px;margin-left:8px;opacity:1;transform:none;
+}
 
 /* ---------- header ---------- */
 header{
@@ -129,6 +163,17 @@ header.hidden{transform:translateY(-110%)}
 header a{color:#fff;font-size:13px;font-weight:600;letter-spacing:-.01em;text-transform:uppercase;
   display:inline-flex;align-items:center;min-height:44px;transition:opacity .2s ease}
 header a:hover{opacity:.55}
+header nav a,header a.brand{position:relative}
+header nav a::after,header a.brand::after{
+  content:"";position:absolute;left:0;right:0;bottom:7px;height:1px;
+  background:#fff;transform:scaleX(0);transform-origin:left;
+  transition:transform .25s ease;
+}
+@media (hover:hover) and (pointer:fine){
+  header nav a:hover,header a.brand:hover{opacity:1}
+  header nav a:hover::after,header a.brand:hover::after{transform:scaleX(1)}
+}
+header nav a:focus-visible::after,header a.brand:focus-visible::after{transform:scaleX(1)}
 header nav{display:flex;gap:28px}
 .header-actions{display:flex;align-items:center;gap:12px;flex:none}
 /* header sits in mix-blend-mode:difference, so white here inverts
@@ -149,7 +194,17 @@ header a.header-cta{
   padding:0 20px;font-size:11px;letter-spacing:.03em;white-space:nowrap;
   transition:background .25s ease,color .25s ease;
 }
-@media (hover:hover){header a.header-cta:hover{opacity:1;background:transparent;color:#fff}}
+header a.header-cta::after{
+  content:"\2192";font-size:12px;line-height:1;
+  width:0;margin-left:0;opacity:0;overflow:hidden;flex:none;
+  transform:translateX(-6px);
+  transition:width .25s ease,margin-left .25s ease,opacity .25s ease,transform .25s ease;
+}
+@media (hover:hover) and (pointer:fine){
+  header a.header-cta:hover{opacity:1;background:transparent;color:#fff}
+  header a.header-cta:hover::after{width:13px;margin-left:7px;opacity:1;transform:none}
+}
+header a.header-cta:focus-visible::after{width:13px;margin-left:7px;opacity:1;transform:none}
 header a:focus-visible,header button:focus-visible{outline:1px solid #fff;outline-offset:4px}
 
 /* ---------- hero ---------- */
@@ -168,7 +223,9 @@ header a:focus-visible,header button:focus-visible{outline:1px solid #fff;outlin
   margin-bottom:clamp(30px,4.5vh,52px);
   animation:heroIntroIn .6s ease .15s both;
 }
-.avail-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;flex:none}
+.avail-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;flex:none;
+  animation:availPulse 2.2s ease-in-out infinite}
+@keyframes availPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
 .hero-sub{
   position:relative;z-index:2;text-align:center;max-width:660px;
   margin-top:clamp(26px,4vh,40px);
@@ -208,7 +265,18 @@ main section{padding-left:var(--gutter);padding-right:var(--gutter)}
   font-family:inherit;font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;
   transition:background .25s ease,color .25s ease,border-color .25s ease;
 }
-.filter-btn:hover{color:var(--fg);border-color:var(--fg)}
+.filter-btn{position:relative;isolation:isolate;overflow:hidden}
+.filter-btn::before{
+  content:"";position:absolute;inset:0;z-index:-1;background:var(--pill-bg);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .3s cubic-bezier(.22,1,.36,1);
+}
+@media (hover:hover) and (pointer:fine){
+  .filter-btn:hover{color:var(--pill-fg);border-color:var(--pill-bg)}
+  .filter-btn:hover::before{transform:scaleX(1)}
+}
+.filter-btn:focus-visible{color:var(--pill-fg)}
+.filter-btn:focus-visible::before{transform:scaleX(1)}
 .filter-btn[aria-pressed="true"]{background:var(--pill-bg);color:var(--pill-fg);border-color:var(--pill-bg)}
 .work-grid{display:grid;grid-template-columns:repeat(3,1fr);
   gap:clamp(80px,9vw,150px) 48px;align-items:start}
@@ -435,8 +503,84 @@ footer{padding:0 var(--gutter) 56px}
 .footer-prompt .pill{margin-top:28px}
 .copyright{margin-top:88px;font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:uppercase}
 
-/* ---------- reveal: content is always visible (motion lives in trail/cursor/parallax) ---------- */
+/* ---------- text-link underline slide ---------- */
+.back-link,.resume-link,.reviews-link,.proj-external{position:relative}
+.back-link::after,.resume-link::after,.reviews-link::after,.proj-external::after{
+  content:"";position:absolute;left:0;right:0;bottom:7px;height:1px;
+  background:currentColor;transform:scaleX(0);transform-origin:left;
+  transition:transform .25s ease;
+}
+@media (hover:hover) and (pointer:fine){
+  .back-link:hover::after,.resume-link:hover::after,
+  .reviews-link:hover::after,.proj-external:hover::after{transform:scaleX(1)}
+}
+.back-link:focus-visible::after,.resume-link:focus-visible::after,
+.reviews-link:focus-visible::after,.proj-external:focus-visible::after{transform:scaleX(1)}
+
+/* ---------- motion: masked line reveals + scroll reveals ----------
+   Hidden states exist only under html.js-motion (added by JS when
+   motion is allowed), so no-JS / reduced-motion always show content. */
 .reveal{opacity:1;transform:none}
+html.js-motion .reveal{
+  opacity:0;transform:translateY(26px);
+  transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1);
+}
+html.js-motion .reveal.in{opacity:1;transform:none}
+/* cards get scroll parallax on transform, so their reveal is fade-only */
+html.js-motion .service-item.reveal,html.js-motion .package.reveal,
+html.js-motion .process-step.reveal{
+  transform:none;transition:opacity .7s ease;
+}
+.line-mask{
+  display:block;overflow:hidden;
+  padding:.1em 0 .14em;margin:-.1em 0 -.14em;
+}
+/* keep the original line pitch exactly between masked lines */
+.line-mask + .line-mask{margin-top:-.24em}
+.line-inner{display:block;will-change:transform,opacity}
+html.js-motion .mask-reveal .line-inner{
+  transition:transform .7s cubic-bezier(.22,1,.36,1),opacity .7s ease;
+  transition-delay:calc(var(--d,0ms) + var(--bd,0ms));
+}
+html.js-motion .mask-reveal:not(.in) .line-inner{
+  transform:translateY(112%);opacity:0;
+}
+html.js-motion .mask-reveal.mask-soft:not(.in) .line-inner{
+  transform:translateY(44px);opacity:0;
+}
+html.js-motion .mask-reveal.reveal{
+  opacity:1;transform:none;transition:none;
+}
+/* fail-safe instant reveal (already well inside the viewport,
+   expanded/full-page viewport, or observation missed it) */
+html.js-motion .in-instant,html.js-motion .in-instant .line-inner{
+  transition:none!important;
+}
+@media print{
+  .reveal,.mask-reveal .line-inner{opacity:1!important;transform:none!important}
+  .route-curtain,.cursor{display:none!important}
+}
+
+/* ---------- route-change curtain ---------- */
+.route-curtain{
+  position:fixed;inset:0;z-index:350;background:#100F0E;
+  display:flex;align-items:center;justify-content:center;
+  transform:translateY(101%);pointer-events:none;visibility:hidden;
+}
+.route-curtain.cover,.route-curtain.leave{visibility:visible;pointer-events:auto}
+.route-curtain.cover{
+  transform:translateY(0);
+  transition:transform .32s cubic-bezier(.22,1,.36,1);
+}
+.route-curtain.leave{
+  transform:translateY(-101%);
+  transition:transform .32s cubic-bezier(.22,1,.36,1);
+}
+.route-curtain span{
+  font-size:clamp(40px,7vw,72px);font-weight:600;letter-spacing:-.03em;
+  line-height:1;color:#F4F2ED;opacity:0;transition:opacity .2s ease;
+}
+.route-curtain.cover span{opacity:1;transition-delay:.12s}
 
 /* ---------- custom cursor ---------- */
 .cursor{
@@ -502,7 +646,7 @@ footer{padding:0 var(--gutter) 56px}
 .pdf-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:36px}
 .project-view .pdf-actions .pill{margin-top:0}
 .pill-outline{background:transparent;color:var(--fg);border-color:var(--border-strong)}
-.pill-outline:hover{background:var(--pill-bg);color:var(--pill-fg);border-color:var(--pill-bg)}
+.pill-outline:hover{color:var(--pill-fg);border-color:var(--pill-bg)}
 .pdf-hint{margin-top:20px;color:var(--muted)}
 .pdf-viewer{margin-top:clamp(32px,4vw,48px)}
 /* The PDF scrolls inside this fixed-height box, not with the page,
@@ -595,6 +739,8 @@ footer{padding:0 var(--gutter) 56px}
 .package{border:1px solid var(--dim);padding:38px 34px;display:flex;flex-direction:column}
 .package h3{font-size:26px;font-weight:500;letter-spacing:-.02em;line-height:1.2}
 .package .pkg-for{margin-top:12px;color:var(--muted);font-size:14.5px;font-weight:500;line-height:1.65}
+.package-price{margin-top:22px;font-size:22px;font-weight:500;letter-spacing:-.02em;line-height:1.2}
+.package .package-price + ul{margin-top:24px}
 .package ul{list-style:none;margin:28px 0 36px}
 .package li{font-size:14.5px;font-weight:500;line-height:1.5;color:var(--body);
   padding:9px 0;border-top:1px solid var(--dim)}
@@ -906,6 +1052,10 @@ footer{padding:0 var(--gutter) 56px}
   .hero-intro,.hero-sub,.avail-pill,.hero-ctas,.proof-strip{opacity:1;animation:none}
   .reveal{opacity:1;transform:none}
   .cursor{display:none}
+  .route-curtain{display:none}
+  .pill::before,.filter-btn::before{display:none}
+  .pill::after,header a.header-cta::after{display:none}
+  .avail-dot{animation:none}
 }
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
@@ -1075,6 +1225,7 @@ footer{padding:0 var(--gutter) 56px}
       <div class="package reveal">
         <h3>Logo</h3>
         <p class="pkg-for">For a new business that needs a strong, professional mark to launch with.</p>
+        <p class="package-price">From ৳3,000</p>
         <ul>
           <li>Logo design concepts</li>
           <li>Final logo in all file formats</li>
@@ -1086,6 +1237,7 @@ footer{padding:0 var(--gutter) 56px}
       <div class="package reveal">
         <h3>Brand Identity</h3>
         <p class="pkg-for">For startups and small businesses that want a complete, consistent brand.</p>
+        <p class="package-price">From ৳7,000</p>
         <ul>
           <li>Logo system &amp; variations</li>
           <li>Colour &amp; typography system</li>
@@ -1098,6 +1250,7 @@ footer{padding:0 var(--gutter) 56px}
       <div class="package reveal">
         <h3>Brand + Social</h3>
         <p class="pkg-for">For brands that need the identity and the content to launch it with.</p>
+        <p class="package-price">From ৳12,000</p>
         <ul>
           <li>Everything in Brand Identity</li>
           <li>Social media post designs</li>
@@ -1346,6 +1499,8 @@ footer{padding:0 var(--gutter) 56px}
   <p class="copyright">© 2026 Mohammad Sohel — Chattogram, Bangladesh</p>
 </footer>
 
+<div class="route-curtain" id="routeCurtain" aria-hidden="true"><span>MS</span></div>
+
 <div class="cursor" id="cursor" aria-hidden="true"><span class="arrow">↗</span></div>
 
 <script>
@@ -1377,7 +1532,8 @@ footer{padding:0 var(--gutter) 56px}
     chars.forEach(function(c, i){
       setTimeout(function(){ c.classList.add("on"); }, 60 + i * 32);
     });
-    setTimeout(function(){ intro.classList.add("on"); }, 60 + chars.length * 32);
+    setTimeout(function(){ intro.classList.add("on"); },
+      60 + chars.length * 32);
   }
 
   /* ---- header hide / show ---- */
@@ -1425,55 +1581,203 @@ footer{padding:0 var(--gutter) 56px}
     applyTheme(next, true);
   });
 
-  /* ---- reveals (fail-safe: content shows even if IO never fires) ---- */
-  var revealEls = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
-  if (reduced) {
-    revealEls.forEach(function(el){ el.classList.add("in"); });
-  } else {
-    document.documentElement.classList.add("js");
-    var checkReveals = function(){
-      var vh = window.innerHeight;
-      revealEls = revealEls.filter(function(el){
-        if (el.getBoundingClientRect().top < vh * 1.12) { el.classList.add("in"); return false; }
-        return true;
-      });
-    };
-    checkReveals();
-    window.addEventListener("scroll", checkReveals, { passive: true });
-    window.addEventListener("resize", checkReveals);
-    window.addEventListener("load", checkReveals);
-    var revealTicks = 0;
-    var revealTimer = setInterval(function(){
-      checkReveals();
-      if (++revealTicks > 20 || !revealEls.length) clearInterval(revealTimer);
-    }, 400);
-    /* last-resort: never leave content hidden */
-    setTimeout(function(){
-      document.querySelectorAll(".reveal:not(.in)").forEach(function(el){ el.classList.add("in"); });
-    }, 8000);
+  /* ---- motion: masked line reveals, scroll reveals, parallax ----
+     DZINR-style soft ease-out motion on the existing elements only.
+     Hidden states live under html.js-motion; reduced-motion and
+     no-IO visitors simply see everything. One-shot reveals via
+     IntersectionObserver; parallax is scroll-scrubbed (reversible)
+     and transform/opacity only, rAF-throttled. Touch devices get
+     the reveals without parallax. */
+  var MASK_SELECTOR =
+    "main h2, .lets-talk, .brief h3, .footer-prompt p, " +
+    ".project-view h1, .news-section-title, .archive-title, " +
+    ".case-cta-title, .next-title, .article-body h2";
+  var MASK_SOFT_SELECTOR =
+    ".quote, .article-lede, .article-quote, .book-desc, " +
+    ".proj-intro, .news-page-promise, .consult-sub";
+  var motionObserver = null;
+  var observedEls = [];
+
+  function wrapMaskedLines(el, soft){
+    if (el.getAttribute("data-masked")) return;
+    el.setAttribute("data-masked", "1");
+    el.classList.add("mask-reveal");
+    if (soft) el.classList.add("mask-soft");
+    /* split existing content into lines at <br>, moving the real
+       nodes so text, language spans and entities stay untouched */
+    var lines = [[]];
+    Array.prototype.slice.call(el.childNodes).forEach(function(node){
+      if (node.nodeName === "BR") lines.push([]);
+      else lines[lines.length - 1].push(node);
+    });
+    el.textContent = "";
+    lines.forEach(function(nodes, idx){
+      var mask = document.createElement("span");
+      mask.className = "line-mask";
+      var inner = document.createElement("span");
+      inner.className = "line-inner";
+      inner.style.setProperty("--d", (idx * 90) + "ms");
+      if (!nodes.length) inner.innerHTML = "&nbsp;";
+      nodes.forEach(function(n){ inner.appendChild(n); });
+      mask.appendChild(inner);
+      el.appendChild(mask);
+    });
   }
 
-  /* ---- project image parallax ---- */
-  var plxEls = Array.prototype.slice.call(document.querySelectorAll(".project-media .plx"));
-  if (!reduced && plxEls.length) {
-    var ticking = false;
-    var updateParallax = function(){
-      var vh = window.innerHeight;
-      plxEls.forEach(function(el){
-        var r = el.parentElement.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > vh) return;
-        var progress = (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2); /* -1..1 */
-        var shift = progress * -0.055 * r.height;
-        el.style.transform = "translateY(" + shift.toFixed(1) + "px)";
-      });
-      ticking = false;
-    };
-    window.addEventListener("scroll", function(){
-      if (!ticking) { ticking = true; requestAnimationFrame(updateParallax); }
-    }, { passive: true });
-    window.addEventListener("resize", updateParallax);
-    updateParallax();
+  function initMaskedReveals(scope){
+    if (reduced) return;
+    document.documentElement.classList.add("js-motion");
+    scope = scope || document;
+    /* drop observers for nodes a re-render has thrown away */
+    observedEls = observedEls.filter(function(el){
+      if (document.contains(el)) return true;
+      if (motionObserver) motionObserver.unobserve(el);
+      return false;
+    });
+    var targets = [];
+    scope.querySelectorAll(MASK_SELECTOR).forEach(function(el){
+      wrapMaskedLines(el, false);
+      if (!el.classList.contains("in")) targets.push(el);
+    });
+    scope.querySelectorAll(MASK_SOFT_SELECTOR).forEach(function(el){
+      wrapMaskedLines(el, true);
+      if (!el.classList.contains("in")) targets.push(el);
+    });
+    scope.querySelectorAll(".reveal:not(.in)").forEach(function(el){
+      targets.push(el);
+    });
+    if (!("IntersectionObserver" in window)) {
+      targets.forEach(function(el){ el.classList.add("in"); });
+      return;
+    }
+    if (!motionObserver) {
+      motionObserver = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry, idx){
+          if (!entry.isIntersecting) return;
+          var el = entry.target;
+          /* gentle stagger within a batch entering together */
+          el.style.setProperty("--bd",
+            Math.min(idx, 5) * 70 + "ms");
+          if (el.classList.contains("reveal")) {
+            el.style.transitionDelay =
+              Math.min(idx, 5) * 70 + "ms";
+          }
+          el.classList.add("in");
+          motionObserver.unobserve(el);
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    }
+    targets.forEach(function(el){
+      if (observedEls.indexOf(el) === -1) {
+        observedEls.push(el);
+        motionObserver.observe(el);
+      }
+    });
   }
+
+  /* scroll-scrubbed parallax: work images (inner), service/package/
+     process cards at slightly different speeds, footer CTA drift */
+  var plxEls = Array.prototype.slice.call(
+    document.querySelectorAll(".project-media .plx"));
+  var driftEls = [];
+  if (!reduced && finePointer) {
+    var cardFactors = [-18, -6, 6, 18];
+    document.querySelectorAll(".service-item").forEach(function(el, i){
+      driftEls.push({ el: el, axis: "y",
+        factor: cardFactors[i % cardFactors.length] });
+    });
+    document.querySelectorAll(".process-step").forEach(function(el, i){
+      driftEls.push({ el: el, axis: "y",
+        factor: [-12, -4, 4, 12][i % 4] });
+    });
+    var pkgFactors = [-16, 0, 16];
+    document.querySelectorAll(".package").forEach(function(el, i){
+      driftEls.push({ el: el, axis: "y",
+        factor: pkgFactors[i % pkgFactors.length] });
+    });
+    document.querySelectorAll(".footer-prompt p").forEach(function(el, i){
+      driftEls.push({ el: el, axis: "x", factor: i === 0 ? -16 : 16 });
+    });
+  }
+  function scrollProgress(rect, vh){
+    var p = (rect.top + rect.height / 2 - vh / 2) /
+      (vh / 2 + rect.height / 2);
+    return Math.max(-1, Math.min(1, p));
+  }
+  function updateScrollMotion(){
+    if (reduced || !finePointer) return;
+    var vh = window.innerHeight;
+    plxEls.forEach(function(el){
+      var r = el.parentElement.getBoundingClientRect();
+      if (r.bottom < -80 || r.top > vh + 80) return;
+      var shift = scrollProgress(r, vh) * -0.06 * r.height;
+      el.style.transform = "translateY(" + shift.toFixed(1) + "px)";
+    });
+    var wide = window.innerWidth > 760;
+    driftEls.forEach(function(item){
+      if (!wide) { item.el.style.transform = ""; return; }
+      var r = item.el.getBoundingClientRect();
+      if (r.bottom < -80 || r.top > vh + 80) return;
+      var shift = scrollProgress(r, vh) * item.factor;
+      item.el.style.transform = item.axis === "x"
+        ? "translateX(" + shift.toFixed(1) + "px)"
+        : "translateY(" + shift.toFixed(1) + "px)";
+    });
+  }
+  if (!reduced && finePointer) {
+    var motionTicking = false;
+    window.addEventListener("scroll", function(){
+      if (!motionTicking) {
+        motionTicking = true;
+        requestAnimationFrame(function(){
+          updateScrollMotion();
+          motionTicking = false;
+        });
+      }
+    }, { passive: true });
+    window.addEventListener("resize", updateScrollMotion);
+  }
+  /* Fail-safe alongside the IntersectionObserver: anything already
+     inside the viewport gets revealed on scroll/resize/load and on
+     a couple of timers, so content can never stay hidden if
+     observation is missed (anchor jumps, expanded viewports,
+     route returns). Elements well inside the viewport reveal
+     instantly; ones just entering keep the soft animation. */
+  var fallbackTicking = false;
+  function revealFallback(){
+    if (reduced) return;
+    var vh = window.innerHeight;
+    var expanded = vh > 2200;
+    observedEls.forEach(function(el){
+      if (el.classList.contains("in")) return;
+      var r = el.getBoundingClientRect();
+      if (expanded || (r.bottom > 0 && r.top < vh * 0.94)) {
+        if (expanded || r.top < vh * 0.55) {
+          el.classList.add("in-instant");
+        }
+        el.classList.add("in");
+        if (motionObserver) motionObserver.unobserve(el);
+      }
+    });
+  }
+  if (!reduced) {
+    window.addEventListener("scroll", function(){
+      if (!fallbackTicking) {
+        fallbackTicking = true;
+        requestAnimationFrame(function(){
+          revealFallback();
+          fallbackTicking = false;
+        });
+      }
+    }, { passive: true });
+    window.addEventListener("resize", revealFallback);
+    window.addEventListener("load", revealFallback);
+    setTimeout(revealFallback, 1500);
+    setTimeout(revealFallback, 4000);
+  }
+
+  initMaskedReveals(document);
+  updateScrollMotion();
 
   /* ---- hero mouse image trail ---- */
   var hero = document.getElementById("hero");
@@ -1555,6 +1859,42 @@ footer{padding:0 var(--gutter) 56px}
     cursor.style.display = "none";
   }
 
+
+  /* ---- route-change curtain ----
+     A brief dark panel wipes up, the page swaps underneath, then
+     the panel lifts away (~0.65s total). Routing itself is
+     untouched: the same show* functions run, just under the wipe.
+     A second navigation mid-wipe swaps immediately rather than
+     queueing, so back button / rapid clicks never break. */
+  var curtain = document.getElementById("routeCurtain");
+  var curtainBusy = false;
+  function afterRouteMotion(){
+    initMaskedReveals(document);
+    requestAnimationFrame(updateScrollMotion);
+    setTimeout(revealFallback, 1100);
+  }
+  function transitionTo(action){
+    if (reduced || !curtain || curtainBusy) {
+      action();
+      afterRouteMotion();
+      return;
+    }
+    curtainBusy = true;
+    curtain.classList.remove("leave");
+    /* force the starting position before covering */
+    void curtain.offsetWidth;
+    curtain.classList.add("cover");
+    setTimeout(function(){
+      action();
+      afterRouteMotion();
+      curtain.classList.remove("cover");
+      curtain.classList.add("leave");
+      setTimeout(function(){
+        curtain.classList.remove("leave");
+        curtainBusy = false;
+      }, 340);
+    }, 340);
+  }
 
   /* ---- project pages (hash routes: #/project/<slug>) ---- */
   var PROJECTS = /*PROJECT_DATA*/[{"slug":"zionet","title":"Zionet — Brand Identity Design","cat":"Brand Identity","year":"2026","tools":"Adobe Illustrator","cover":"assets/55b47422cb3e364e.webp","desc":"Zionet is a modern internet service provider focused on delivering fast, reliable connectivity for everyday digital needs. It aims to create a seamless online experience for homes, businesses, and digital lifestyles.","external":"https://www.behance.net/gallery/256635205/Zionet-Brand-Identity-Design","modules":[{"t":"img","w":1400,"h":788,"src":"assets/4155699ca75e1b4a.jpg","alt":"Zionet — Brand Identity Design — design view 1 of 15"},{"t":"img","w":1400,"h":788,"src":"assets/74621abe972b2dbc.jpg","alt":"Zionet — Brand Identity Design — design view 2 of 15"},{"t":"img","w":1400,"h":788,"src":"assets/f2222adfd1ea1758.jpg","alt":"Zionet — Brand Identity Design — design view 3 of 15"},{"t":"img","w":1400,"h":788,"src":"assets/d2788c9b6cb64f48.jpg","alt":"Zionet — Brand Identity Design — design view 4 of 15"},{"t":"img","w":1400,"h":788,"src":"assets/df82296b7d9bb924.jpg","alt":"Zionet — Brand Identity Design — design view 5 of 15"},{"t":"img","w":1400,"h":788,"src":"assets/4c3705edbf79020f.jpg","alt":"Zionet — Brand Identity Design — design view 6 of 15"},{"t":"img","w":1400,"h":788,"src":"assets/48b1ea1f6f89cc11.jpg","alt":"Zionet — Brand Identity Design — design view 7 of 15"},{"t":"img","w":1400,"h":788,"src":"assets/4dcd46027ac42a59.jpg","alt":"Zionet — Brand Identity Design — design view 8 of 15"},{"t":"img","w":1400,"h":788,"src":"assets/be1cff06360b8f1f.jpg","alt":"Zionet — Brand Identity Design — design view 9 of 15"},{"t":"img","w":1400,"h":788,"src":"assets/24807a5bc8611d1d.jpg","alt":"Zionet — Brand Identity Design — design view 10 of 15"},{"t":"img","w":1400,"h":788,"src":"assets/3fbc99ee0c130495.jpg","alt":"Zionet — Brand Identity Design — design view 11 of 15"},{"t":"img","w":1400,"h":788,"src":"assets/1c53741df4a611a3.jpg","alt":"Zionet — Brand Identity Design — design view 12 of 15"},{"t":"img","w":1400,"h":788,"src":"assets/b634e66823126686.jpg","alt":"Zionet — Brand Identity Design — design view 13 of 15"},{"t":"img","w":1400,"h":788,"src":"assets/ea967158974dfbf7.jpg","alt":"Zionet — Brand Identity Design — design view 14 of 15"},{"t":"img","w":1400,"h":788,"src":"assets/49ec5d12bb5caa68.jpg","alt":"Zionet — Brand Identity Design — design view 15 of 15"}],"industry":"Internet Service Provider","role":"Brand Identity Designer","deliverables":"Logo & identity system · Colour palette · Typography · Brand applications","challenge":"An internet provider sells something invisible — speed and reliability. The identity had to make that promise visible and trustworthy for homes and businesses choosing between local providers.","concept":"A clean, confident wordmark set against deep navy waves that suggest signal, flow and constant connection. The system stays simple and recognisable at every size, from a router sticker to a signboard."},{"slug":"fryday","title":"Fryday — Branding Design","cat":"Brand Identity","year":"2025","tools":"Adobe Illustrator","cover":"assets/e2265c1514183707.webp","desc":"Fryday is a modern street food brand built around the simple joy of fresh, crispy fries. The identity uses bold typography, warm colors, and a clever lettermark built from the “Y,” shaped like a fries box with a subtle smile. The goal was to create a friendly, energetic, and easy-to-recognize visual style that works across signage, packaging, social media, and in-store materials. This project focuses on capturing the fun, casual, and feel-good spirit that defines the Fryday experience.","external":"https://www.behance.net/gallery/238614559/Fryday-Branding-Design","modules":[{"t":"video","w":1280,"h":948,"src":"assets/000c47889b7200ba.mp4","poster":"assets/bd1fb61f46107786.jpg","alt":"Fryday — Branding Design — animated brand clip 1 of 10"},{"t":"text","html":"<h3>PROJECT GOAL</h3><p>The goal of this project was to design a bold, friendly, and energetic brand identity for Fryday, a modern street food shop that celebrates the joy of fries and casual snacking.The objective was to make Fryday instantly recognizable and full of personality something that feels fun, youthful, and inviting. The identity was designed to work seamlessly across packaging, signage, digital platforms, and merchandise, creating a consistent look that captures the brand’s playful vibe and street-style flavor.</p><h3>ABOUT FRYDAY</h3><p>Fryday is a street food shop that brings people together over one of the world’s favorite snacks—french fries. With a warm, casual atmosphere and a focus on fresh, crispy, and flavorful fries, Fryday turns an everyday treat into a moment of joy. The brand reflects the excitement of street food culture—simple, quick, and full of flavor—perfect for anyone looking to add a little happiness to their day.</p><h3>LOGO CONCEPT</h3><p>The logo for Fryday was designed to express fun, friendliness, and appetite through minimal yet smart design. The wordmark uses bold typography to make the name stand out, while the lettermark ‘Y’ serves as the core logo symbol. Within this mark, the design cleverly blends the shape of a french fry box with a subtle smiling expression, symbolizing both the product and the joy it brings. The color palette—#f05c22 (a warm, appetizing orange) and #fdeeeb (a soft neutral tone) creates a strong contrast that feels vibrant yet approachable. Together, these elements build a brand identity that’s simple, memorable, and full of cheerful energy—just like the experience of enjoying fries on a Friday.</p>"},{"t":"img","w":1600,"h":1285,"src":"assets/8e6baaa9bf604bd2.jpg","alt":"Fryday — Branding Design — design view 2 of 10"},{"t":"video","w":1280,"h":948,"src":"assets/495afa2a4782d656.mp4","poster":"assets/c41dafca397eb7b9.jpg","alt":"Fryday — Branding Design — animated brand clip 3 of 10"},{"t":"video","w":1280,"h":948,"src":"assets/24f54b5c2977aaed.mp4","poster":"assets/1cd39cc1a462ebf7.jpg","alt":"Fryday — Branding Design — animated brand clip 4 of 10"},{"t":"img","w":1600,"h":2058,"src":"assets/33d2468dbf7afa97.jpg","alt":"Fryday — Branding Design — design view 5 of 10"},{"t":"img","w":1600,"h":1600,"src":"assets/efe5f01cd4bd147e.jpg","alt":"Fryday — Branding Design — design view 6 of 10"},{"t":"img","w":1600,"h":2058,"src":"assets/3cbb9d275ba3ea5e.jpg","alt":"Fryday — Branding Design — design view 7 of 10"},{"t":"img","w":1600,"h":1186,"src":"assets/48e28adeaf8a45be.jpg","alt":"Fryday — Branding Design — design view 8 of 10"},{"t":"img","w":1600,"h":1185,"src":"assets/f146fc6eaf898e6a.jpg","alt":"Fryday — Branding Design — design view 9 of 10"},{"t":"img","w":1600,"h":1185,"src":"assets/143b92d9e1b93e6c.jpg","alt":"Fryday — Branding Design — design view 10 of 10"}],"industry":"Street Food","role":"Brand Identity Designer","deliverables":"Logo & lettermark · Packaging · Signage · Social media · In-store materials","challenge":"A new street-food brand needed to be instantly recognisable in a crowded snack market — friendly and energetic, without looking like every other fast-food logo.","concept":"Bold typography with the letter “Y” rebuilt as a fries box with a subtle smile. Warm orange (#F05C22) against a soft neutral keeps the identity appetising, playful and easy to spot across packaging, signage and social media."},{"slug":"swiftdrop","title":"SwiftDrop Logistic — Brand Identity Design","cat":"Brand Identity","year":"2025","tools":"","cover":"assets/6aab7033d5869c12.webp","desc":"Brand identity for SwiftDrop Logistic, a delivery and logistics service built around speed. A bold speed-line mark on a calm sky-blue field gives the brand a fast, dependable character that works across vehicles, packaging and digital touchpoints.","external":"https://www.behance.net/gallery/231896025/SwiftDrop-Logistic-Brand-identity-Design","modules":[{"t":"img","w":1600,"h":1600,"src":"assets/6ad1d9ff8db4eb21.jpg","alt":"SwiftDrop Logistic — Brand Identity Design — design view 1 of 13"},{"t":"img","w":1600,"h":1599,"src":"assets/425134418fb2d8a5.jpg","alt":"SwiftDrop Logistic — Brand Identity Design — design view 2 of 13"},{"t":"img","w":1600,"h":1599,"src":"assets/c5480ae504b9c298.jpg","alt":"SwiftDrop Logistic — Brand Identity Design — design view 3 of 13"},{"t":"img","w":1600,"h":1600,"src":"assets/d5246bfe1819aaa8.jpg","alt":"SwiftDrop Logistic — Brand Identity Design — design view 4 of 13"},{"t":"img","w":1600,"h":1599,"src":"assets/95ed09aa3d7dab4a.jpg","alt":"SwiftDrop Logistic — Brand Identity Design — design view 5 of 13"},{"t":"img","w":1600,"h":1600,"src":"assets/69998564a247cf01.jpg","alt":"SwiftDrop Logistic — Brand Identity Design — design view 6 of 13"},{"t":"img","w":1600,"h":1600,"src":"assets/98d208c8e62b3f95.jpg","alt":"SwiftDrop Logistic — Brand Identity Design — design view 7 of 13"},{"t":"img","w":1600,"h":1601,"src":"assets/feb097ec2955c1cf.jpg","alt":"SwiftDrop Logistic — Brand Identity Design — design view 8 of 13"},{"t":"img","w":1600,"h":1600,"src":"assets/0c90a0cf50b8eda6.jpg","alt":"SwiftDrop Logistic — Brand Identity Design — design view 9 of 13"},{"t":"img","w":1600,"h":1601,"src":"assets/f65a71468616e2b5.jpg","alt":"SwiftDrop Logistic — Brand Identity Design — design view 10 of 13"},{"t":"img","w":1600,"h":1600,"src":"assets/9caeca9649e22f8c.jpg","alt":"SwiftDrop Logistic — Brand Identity Design — design view 11 of 13"},{"t":"img","w":1600,"h":1600,"src":"assets/a10e9eb85f37cacf.jpg","alt":"SwiftDrop Logistic — Brand Identity Design — design view 12 of 13"},{"t":"img","w":1600,"h":1601,"src":"assets/7d280fe70d254840.jpg","alt":"SwiftDrop Logistic — Brand Identity Design — design view 13 of 13"}],"industry":"Logistics & Delivery","role":"Brand Identity Designer","deliverables":"Logo & identity system · Colour palette · Brand applications","challenge":"Logistics brands live or die on two feelings: speed and trust. The identity needed to communicate fast movement while still looking reliable enough to hand a parcel to.","concept":"The mark is built from horizontal speed lines that form a swift, forward-moving shape — motion you can read in a split second. Paired with a calm sky-blue palette, it balances energy with dependability."},{"slug":"ccti","title":"CCTI — Brand Identity Design","cat":"Brand Identity","year":"2024","tools":"Adobe Photoshop","cover":"assets/9732c7102cc3b276.webp","desc":"Brand identity for CCTI — Chittagong Computer Technology Institute. A bold, confident identity designed to feel credible to students and parents while looking modern enough for a technology institute.","external":"https://www.behance.net/gallery/214447231/CCTI-Brand-identity-Design","modules":[{"t":"img","w":1600,"h":990,"src":"assets/669e2479caf0bf2d.jpg","alt":"CCTI — Brand Identity Design — design view 1 of 9"},{"t":"img","w":1600,"h":990,"src":"assets/5f518d2b8bd95c87.jpg","alt":"CCTI — Brand Identity Design — design view 2 of 9"},{"t":"img","w":1600,"h":990,"src":"assets/30332cf54a79fc5b.jpg","alt":"CCTI — Brand Identity Design — design view 3 of 9"},{"t":"img","w":1600,"h":990,"src":"assets/572c13c2018776d6.jpg","alt":"CCTI — Brand Identity Design — design view 4 of 9"},{"t":"img","w":1600,"h":990,"src":"assets/83c950269f8149fe.jpg","alt":"CCTI — Brand Identity Design — design view 5 of 9"},{"t":"img","w":1600,"h":990,"src":"assets/05b91a48caf615d7.jpg","alt":"CCTI — Brand Identity Design — design view 6 of 9"},{"t":"img","w":1600,"h":990,"src":"assets/acb5fbb0b012b620.jpg","alt":"CCTI — Brand Identity Design — design view 7 of 9"},{"t":"img","w":1600,"h":990,"src":"assets/b129a45129b5959e.jpg","alt":"CCTI — Brand Identity Design — design view 8 of 9"},{"t":"img","w":1600,"h":990,"src":"assets/c3583cda2ad9f9af.jpg","alt":"CCTI — Brand Identity Design — design view 9 of 9"}],"industry":"Education — Computer Technology Institute","role":"Brand Identity Designer","deliverables":"Logo & identity system · Brand applications","challenge":"A computer technology institute has to look credible to parents and exciting to students at the same time — too corporate feels dated, too playful undermines trust.","concept":"A strong, direct identity in a confident red, built around clear typography and a mark that holds up across signage, documents and digital use."},{"slug":"real-brothers","title":"Real Brothers — Construction & Home Renovation Logo","cat":"Logo Design","year":"2024","tools":"Adobe Photoshop","cover":"assets/d0dd1faee1484589.webp","desc":"Logo design for Real Brothers, a construction and home renovation company. A strong, straightforward mark presented against city architecture to communicate strength, reliability and craftsmanship.","external":"https://www.behance.net/gallery/211987099/Real-Brothers-Construction-and-Home-Renovation-Logo","modules":[{"t":"img","w":1600,"h":1250,"src":"assets/3827cdab178d07f7.jpg","alt":"Real Brothers — Construction & Home Renovation Logo — design view 1 of 5"},{"t":"img","w":1600,"h":1250,"src":"assets/db384eebd58a7366.jpg","alt":"Real Brothers — Construction & Home Renovation Logo — design view 2 of 5"},{"t":"img","w":1600,"h":1250,"src":"assets/b4d81fc50429c2ee.jpg","alt":"Real Brothers — Construction & Home Renovation Logo — design view 3 of 5"},{"t":"img","w":1600,"h":1250,"src":"assets/fff5ef05cc641e6b.jpg","alt":"Real Brothers — Construction & Home Renovation Logo — design view 4 of 5"},{"t":"img","w":1600,"h":1250,"src":"assets/a35f09306332b3b0.jpg","alt":"Real Brothers — Construction & Home Renovation Logo — design view 5 of 5"}],"industry":"Construction & Home Renovation","role":"Logo Designer","deliverables":"Logo design · Brand presentation","challenge":"Construction and renovation clients hand over their homes and budgets — the logo had to feel solid, honest and dependable before a single word is read.","concept":"A bold, architectural mark with a warm red accent, presented over city skylines to connect the identity directly with buildings, structure and the finished result."},{"slug":"weston-tailor","title":"Weston Tailor","cat":"Logo Design","year":"2022","tools":"","cover":"assets/60e00506b58b7403.webp","desc":"Logo design for Weston Tailor, a tailoring brand. A sharp red “W” mark over classic suiting imagery gives the brand a crafted, premium character.","external":"https://www.behance.net/gallery/154730735/Weston-Tailor","modules":[{"t":"img","w":1600,"h":1188,"src":"assets/19ffb3d2ecc58483.jpg","alt":"Weston Tailor — design view 1 of 1"}],"industry":"Tailoring & Menswear","role":"Logo Designer","deliverables":"Logo design","challenge":"Tailoring is about craft and fit. The logo needed to feel premium and precise — like a well-cut suit — rather than generic fashion branding.","concept":"A sharp, confident “W” monogram in red, set against black-and-white suiting photography. The contrast between the precise mark and classic tailoring imagery carries the brand's crafted character."},{"slug":"pothbondhu","title":"PothBondhu — Social Media Post Design","cat":"Social Media Design","year":"2026","tools":"Adobe Photoshop","cover":"assets/1bc311d98e960324.webp","desc":"A complete social media creative campaign for PothBondhu, a Bangladesh-based city delivery service focused on fast, secure, and reliable parcel delivery. This project highlights speed, trust, and responsibility through bold visuals and impactful Bangla typography across 15 engaging designs.","external":"https://www.behance.net/gallery/245073429/PothBondhu-Social-Media-Post-Design","modules":[{"t":"img","w":1600,"h":1251,"src":"assets/c507a1ef56c50ced.jpg","alt":"PothBondhu — Social Media Post Design — design view 1 of 15"},{"t":"text","html":"<p>Project Overview</p><p>PothBondhu is a Bangladesh-based city delivery service focused on fast, reliable, and secure parcel distribution. The brand promises minimum delivery time without compromising safety, making it a dependable partner for businesses and individuals.</p><p>This project showcases a complete social media creative campaign designed to highlight PothBondhu’s core strengths: speed, responsibility, and trust. The objective was to visually communicate the pain points of poor delivery service and position PothBondhu as the smarter, more dependable solution.</p><p>Across 15 static creatives, the concept blends bold typography, strong color contrast, and symbolic visuals to tell a clear story. From expressing the frustration caused by unreliable delivery to presenting confident and energetic riders in action, each design reinforces the message of timely and secure service.</p><p>The visual direction combines modern layouts, impactful headlines in Bangla, and a consistent brand color palette to maintain recognition across all posts. The campaign is designed to grab attention quickly on social media feeds while delivering a straightforward and relatable message.</p><p>This project reflects a strategic approach to social media design where storytelling, brand positioning, and audience psychology work together to build trust and engagement.</p>"},{"t":"img","w":1280,"h":1280,"src":"assets/0d199bc71df7f015.jpg","alt":"PothBondhu — Social Media Post Design — design view 2 of 15"},{"t":"img","w":1280,"h":1280,"src":"assets/7c865fd000f0b848.jpg","alt":"PothBondhu — Social Media Post Design — design view 3 of 15"},{"t":"img","w":1280,"h":1280,"src":"assets/e4482017eb47bb30.jpg","alt":"PothBondhu — Social Media Post Design — design view 4 of 15"},{"t":"img","w":1280,"h":1280,"src":"assets/aa30f6591b234c34.jpg","alt":"PothBondhu — Social Media Post Design — design view 5 of 15"},{"t":"img","w":1600,"h":1600,"src":"assets/6538666edebf22a8.jpg","alt":"PothBondhu — Social Media Post Design — design view 6 of 15"},{"t":"img","w":1600,"h":1600,"src":"assets/e30769121b327792.jpg","alt":"PothBondhu — Social Media Post Design — design view 7 of 15"},{"t":"img","w":1280,"h":1280,"src":"assets/af3ca9d50efe6442.jpg","alt":"PothBondhu — Social Media Post Design — design view 8 of 15"},{"t":"img","w":1280,"h":1280,"src":"assets/b41f0ad881089c00.jpg","alt":"PothBondhu — Social Media Post Design — design view 9 of 15"},{"t":"img","w":1280,"h":1280,"src":"assets/1c1662a54225d10a.jpg","alt":"PothBondhu — Social Media Post Design — design view 10 of 15"},{"t":"img","w":1600,"h":1600,"src":"assets/b9e9096efb2c0e80.jpg","alt":"PothBondhu — Social Media Post Design — design view 11 of 15"},{"t":"img","w":1600,"h":1600,"src":"assets/a8073d95d6fbc21e.jpg","alt":"PothBondhu — Social Media Post Design — design view 12 of 15"},{"t":"img","w":1280,"h":1280,"src":"assets/7106c55942108d53.jpg","alt":"PothBondhu — Social Media Post Design — design view 13 of 15"},{"t":"img","w":1600,"h":1600,"src":"assets/387ac38b6cccd8ca.jpg","alt":"PothBondhu — Social Media Post Design — design view 14 of 15"},{"t":"img","w":1280,"h":1280,"src":"assets/abbe88615ecc91e9.jpg","alt":"PothBondhu — Social Media Post Design — design view 15 of 15"}],"industry":"City Delivery Service","role":"Social Media Designer","deliverables":"15 social media creatives · Campaign visual direction","challenge":"People don't trust delivery services that have let them down. The campaign had to name that frustration — late, careless delivery — and position PothBondhu as the dependable alternative.","concept":"Bold Bangla typography, strong colour contrast and confident riders in action across 15 creatives. Each post tells one clear story — speed, responsibility or trust — while staying instantly recognisable in the feed."},{"slug":"james-smart","title":"James Smart — Men’s Fashion Logo","cat":"Logo Design","year":"2024","tools":"Adobe Illustrator","cover":"assets/16a45e655619f6b6.webp","desc":"Logo design for James Smart, a men's fashion brand. A clean “JS” monogram presented over dark clothing imagery for a sharp, confident, masculine character.","external":"https://www.behance.net/gallery/202548121/James-Smart-Mans-Fashion-Logo","modules":[{"t":"img","w":1600,"h":1250,"src":"assets/eb4ac5c238cb426f.jpg","alt":"James Smart — Men’s Fashion Logo — design view 1 of 6"},{"t":"img","w":1600,"h":1250,"src":"assets/e3b77539f0d78231.jpg","alt":"James Smart — Men’s Fashion Logo — design view 2 of 6"},{"t":"img","w":1600,"h":1250,"src":"assets/0078ef81593d2fce.jpg","alt":"James Smart — Men’s Fashion Logo — design view 3 of 6"},{"t":"img","w":1600,"h":1250,"src":"assets/0b026ddb00c0ffcf.jpg","alt":"James Smart — Men’s Fashion Logo — design view 4 of 6"},{"t":"img","w":1600,"h":1250,"src":"assets/5d41e475ed0ce5fc.jpg","alt":"James Smart — Men’s Fashion Logo — design view 5 of 6"},{"t":"img","w":1600,"h":1250,"src":"assets/31c88911ea68d86c.jpg","alt":"James Smart — Men’s Fashion Logo — design view 6 of 6"}],"industry":"Men's Fashion","role":"Logo Designer","deliverables":"Logo design · Brand presentation","challenge":"Men's fashion logos need to feel sharp and confident without shouting. The mark had to work as a label, a signboard and a social avatar.","concept":"A clean “JS” monogram with strong, simple geometry, presented over dark menswear photography so the identity feels premium and unmistakably masculine."},{"slug":"elegant-wear","title":"Elegant Wear — Men’s Fashion Logo","cat":"Logo Design","year":"2024","tools":"","cover":"assets/8f649289b68a2436.webp","desc":"Logo design for Elegant Wear, a men's fashion brand. A refined “EW” monogram in pink paired with classic suiting imagery for an elegant, premium feel.","external":"https://www.behance.net/gallery/193490329/Elegant-Wear-Mans-Fashion-Logo","modules":[{"t":"img","w":1600,"h":1200,"src":"assets/37aba9b2b3a76f14.jpg","alt":"Elegant Wear — Men’s Fashion Logo — design view 1 of 5"},{"t":"img","w":1600,"h":1200,"src":"assets/c861808b70820cf6.jpg","alt":"Elegant Wear — Men’s Fashion Logo — design view 2 of 5"},{"t":"img","w":1600,"h":1200,"src":"assets/720e3e094e126d95.jpg","alt":"Elegant Wear — Men’s Fashion Logo — design view 3 of 5"},{"t":"img","w":1600,"h":1200,"src":"assets/6271c0a982a0f363.jpg","alt":"Elegant Wear — Men’s Fashion Logo — design view 4 of 5"},{"t":"img","w":1600,"h":1200,"src":"assets/b769524bfff91160.jpg","alt":"Elegant Wear — Men’s Fashion Logo — design view 5 of 5"}],"industry":"Men's Fashion","role":"Logo Designer","deliverables":"Logo design · Brand presentation","challenge":"The name promises elegance — the logo had to deliver that feeling for a men's fashion audience, refined rather than flashy.","concept":"An “EW” monogram with smooth, refined letterforms in a soft pink, presented with classic grey suiting. The pairing balances elegance with a confident menswear character."},{"slug":"social-media","title":"Social Media Post Design","cat":"Social Media Design","year":"","tools":"","cover":"assets/1cff6c905c2cf63c.webp","desc":"Social media creatives designed for clear communication, strong visual hierarchy and brand consistency — posts for local and international brands across food, dairy, driving school, taxi, hair oil and jewellery.","external":"https://drive.google.com/drive/folders/1pqhCshNr9GKbqK5d8gTX6YmIBUHyhxO7?usp=sharing","pill":"View full project","modules":[{"t":"gallery","items":[{"src":"assets/352d37d5fb12fb38.jpg","w":1080,"h":1080,"alt":"Social media post design 1 of 41"},{"src":"assets/33a38d410b0d7275.jpg","w":1200,"h":1200,"alt":"Social media post design 2 of 41"},{"src":"assets/ecfa5af3d8de6894.jpg","w":1080,"h":1080,"alt":"Social media post design 3 of 41"},{"src":"assets/6960c27b4324f137.jpg","w":1080,"h":1080,"alt":"Social media post design 4 of 41"},{"src":"assets/87dab2badc04384a.jpg","w":1080,"h":1080,"alt":"Social media post design 5 of 41"},{"src":"assets/7b9f05c401a2a8c4.jpg","w":1200,"h":1200,"alt":"Social media post design 6 of 41"},{"src":"assets/6870765ffa48cd82.jpg","w":1200,"h":1200,"alt":"Social media post design 7 of 41"},{"src":"assets/69598557f66f35fa.jpg","w":1200,"h":1200,"alt":"Social media post design 8 of 41"},{"src":"assets/d9df16a28c046d0f.jpg","w":1200,"h":1200,"alt":"Social media post design 9 of 41"},{"src":"assets/4e97cd34a4f49ab7.jpg","w":1200,"h":1200,"alt":"Social media post design 10 of 41"},{"src":"assets/84d052b609cadc95.jpg","w":1200,"h":1200,"alt":"Social media post design 11 of 41"},{"src":"assets/796b575b67432513.jpg","w":1200,"h":1200,"alt":"Social media post design 12 of 41"},{"src":"assets/b4483157f1b678e9.jpg","w":1200,"h":1200,"alt":"Social media post design 13 of 41"},{"src":"assets/69100b62b65e8dcf.jpg","w":1200,"h":1200,"alt":"Social media post design 14 of 41"},{"src":"assets/534fc560e1880552.jpg","w":1200,"h":1200,"alt":"Social media post design 15 of 41"},{"src":"assets/2a4f89c7ce4bdc2e.jpg","w":1200,"h":1200,"alt":"Social media post design 16 of 41"},{"src":"assets/4236c9eb4718468a.jpg","w":1080,"h":1080,"alt":"Social media post design 17 of 41"},{"src":"assets/a65ccf77b75df82e.jpg","w":1080,"h":1080,"alt":"Social media post design 18 of 41"},{"src":"assets/308a406b2fb51346.jpg","w":1080,"h":1080,"alt":"Social media post design 19 of 41"},{"src":"assets/476ade5a5b644901.jpg","w":1080,"h":1080,"alt":"Social media post design 20 of 41"},{"src":"assets/5964bb195a88984f.jpg","w":1200,"h":1200,"alt":"Social media post design 21 of 41"},{"src":"assets/c06a2d5d9fc5c523.jpg","w":1080,"h":1080,"alt":"Social media post design 22 of 41"},{"src":"assets/10312a98e033a849.jpg","w":1200,"h":1200,"alt":"Social media post design 23 of 41"},{"src":"assets/f847ccc32760e7f6.jpg","w":1080,"h":1080,"alt":"Social media post design 24 of 41"},{"src":"assets/55562f56bfd536c1.jpg","w":1080,"h":1080,"alt":"Social media post design 25 of 41"},{"src":"assets/fe52a753bdbfc48e.jpg","w":1200,"h":1200,"alt":"Social media post design 26 of 41"},{"src":"assets/fdc89d7d8809330a.jpg","w":1080,"h":1080,"alt":"Social media post design 27 of 41"},{"src":"assets/158e8d59b1bae927.jpg","w":1080,"h":1080,"alt":"Social media post design 28 of 41"},{"src":"assets/256475ac3f3647b6.jpg","w":1080,"h":1080,"alt":"Social media post design 29 of 41"},{"src":"assets/3b411a67c7d3f704.jpg","w":1200,"h":1200,"alt":"Social media post design 30 of 41"},{"src":"assets/d2e017aab5c824aa.jpg","w":1200,"h":1200,"alt":"Social media post design 31 of 41"},{"src":"assets/d176422600090c9c.jpg","w":1200,"h":1200,"alt":"Social media post design 32 of 41"},{"src":"assets/72dd3246c4536cef.jpg","w":1080,"h":1080,"alt":"Social media post design 33 of 41"},{"src":"assets/07449ec3b0208d86.jpg","w":1080,"h":1080,"alt":"Social media post design 34 of 41"},{"src":"assets/a3b40f240aeb084c.jpg","w":1080,"h":1080,"alt":"Social media post design 35 of 41"},{"src":"assets/f8b72b184a696728.jpg","w":1080,"h":1080,"alt":"Social media post design 36 of 41"},{"src":"assets/e89882c7be9b507f.jpg","w":1080,"h":1080,"alt":"Social media post design 37 of 41"},{"src":"assets/1fe32c6e6a3d082e.jpg","w":1080,"h":1080,"alt":"Social media post design 38 of 41"},{"src":"assets/16b3a3cb0a768e84.jpg","w":1080,"h":1080,"alt":"Social media post design 39 of 41"},{"src":"assets/3916cdce775f408e.jpg","w":1200,"h":1200,"alt":"Social media post design 40 of 41"},{"src":"assets/9d29e11adbf51682.jpg","w":1200,"h":1200,"alt":"Social media post design 41 of 41"}]}],"industry":"Local & International Brands","role":"Social Media Designer","deliverables":"41 social media post designs","challenge":"Every brand in the feed is competing for the same two seconds of attention. These posts had to communicate clearly, stay on-brand and stop the scroll — across food, dairy, jewellery, taxi, driving school and more.","concept":"Strong visual hierarchy, bold typography and consistent brand colours in every creative, so each post is readable at a glance and recognisable as part of its brand."}]/*END_PROJECT_DATA*/;
@@ -2798,14 +3138,14 @@ footer{padding:0 var(--gutter) 56px}
      earlier. When an issue is published, move it out of
      NEWSLETTER_ISSUES into the Archive as an article link. */
   var NEWSLETTER_ISSUES = [
-    { num: "02", topic: "Godrej rebranding",
-      date: "Fri 18 Dec 2026", next: true },
     { num: "03", topic: "Mirinda new Packaging",
-      date: "Fri 25 Dec 2026" },
+      date: "Fri 25 Dec 2026", next: true },
     { num: "04", topic: "Affinity automate with Claude",
       date: "Fri 1 Jan 2027" },
     { num: "05", topic: "Google New Icons",
-      date: "Fri 8 Jan 2027" }
+      date: "Fri 8 Jan 2027" },
+    { num: "06", topic: "Apple Music Redesigned Icon",
+      date: "Fri 15 Jan 2027" }
   ];
   function showNewsletter(){
     destroyPdfViewer();
@@ -2847,8 +3187,21 @@ footer{padding:0 var(--gutter) 56px}
       "</div>" +
       '<section class="news-section" aria-labelledby="newsArchiveTitle">' +
         '<h2 class="news-section-title" id="newsArchiveTitle">Archive</h2>' +
-        '<p class="archive-count">1 published</p>' +
+        '<p class="archive-count">2 published</p>' +
         '<ol class="issue-list archive-list"><li>' +
+          '<a class="archive-row" href="#/newsletter/02">' +
+            '<span class="issue-num">#02</span>' +
+            '<span>' +
+              '<span class="archive-topic meta">Godrej rebranding</span>' +
+              '<span class="archive-title">Godrej didn\'t change its logo \u2014 so what changed?</span>' +
+              '<span class="archive-excerpt">A new GI identifier, GI Sans, sonic identity and fragrance \u2014 while the signature logo stays exactly as it was.</span>' +
+            "</span>" +
+            '<span class="archive-meta">' +
+              '<span class="issue-date meta">18 Dec 2026</span>' +
+              '<span class="issue-pill archive-read">Read issue<span class="archive-arrow" aria-hidden="true">\u2192</span></span>' +
+            "</span>" +
+          "</a>" +
+        '</li><li>' +
           '<a class="archive-row" href="#/newsletter/01">' +
             '<span class="issue-num">#01</span>' +
             '<span>' +
@@ -2964,11 +3317,17 @@ footer{padding:0 var(--gutter) 56px}
       "</div>" +
       "</div>";
   }
+
+  function article02Html(lang){
+    if (lang === "bn") return '<div class="news-article bn" lang="bn"><a class="back-link" href="#/newsletter">← The Outline-এ ফিরুন</a><p class="meta article-kicker">The Outline — Issue #02</p><h1 tabindex="-1">Godrej-এর লোগো বদলায়নি — তাহলে বদলালো কী?</h1><div class="article-meta-row"><p class="meta">#02 — Godrej rebranding — 18 Dec 2026</p><div class="news-lang-toggle article-lang-toggle" role="group" aria-label="Article language"><button type="button" data-article-lang="bn" aria-pressed="true" lang="bn">বাংলা</button><button type="button" data-article-lang="en" aria-pressed="false">English</button></div></div><div class="article-body"><p>আসসালামু আলাইকুম, আমি মোহাম্মদ সোহেল। The Outline-এর এই সপ্তাহের সংখ্যায় আমরা দেখব Godrej-এর rebranding — আর কেন এই গল্পটা শুধু একটা নতুন লোগোর গল্প নয়।</p><h2>কী বদলেছে?</h2><p>2026 সালের এপ্রিলে Godrej Industries Group তাদের নতুন corporate identity উন্মোচন করে। প্রেক্ষাপটটা জানা জরুরি: 2024 সালে পুরোনো Godrej Group দুটি আলাদা ব্যবসায়িক গ্রুপে ভাগ হয়ে যায় — Godrej Enterprises Group এবং Godrej Industries Group। নতুন identity-টা এই দ্বিতীয় গ্রুপের জন্য, যাদের ব্যবসা ছড়িয়ে আছে consumer products, real estate, financial services, agriculture আর chemicals জুড়ে।</p><p>নতুন সিস্টেমের মূল অংশগুলো হলো:</p><ul class="article-lessons"><li><strong>একটি নতুন &quot;GI&quot; identifier</strong> — geometric আকারের corporate চিহ্ন, যা মূলত investor, media আর talent-এর মতো professional audience-এর জন্য।</li><li><strong>GI Sans</strong> — গ্রুপের নিজস্ব custom typeface।</li><li><strong>Sonic identity আর signature fragrance</strong> — অর্থাৎ brand এখন শুধু দেখার নয়, শোনার আর অনুভবেরও।</li><li><strong>নতুন purpose line:</strong> &quot;Crafting tomorrow since 1897&quot; — 1897 সালের ঐতিহ্য আর ভবিষ্যতের উচ্চাকাঙ্ক্ষা এক লাইনে।</li></ul><p>সবচেয়ে গুরুত্বপূর্ণ কথা: পরিচিত Godrej signature logo কিন্তু বদলায়নি। Consumer product আর service-এ আগের লোগোই থাকছে, ঠিক আগের মতো। GI identifier সেটার পাশাপাশি, corporate স্তরে ব্যবহার হবে। Identity-টা তৈরি করেছে DISCO, গ্রুপের নিজের in-house design team।</p><h2>তারপর এলো বিতর্ক</h2><p>Launch-এর পরপরই social media-তে অনেকে GI mark-টাকে অন্য কিছু বিদ্যমান লোগোর পাশে রেখে মিল দেখাতে শুরু করেন, যার মধ্যে একটি Australian creative agency-র identity-ও ছিল। Godrej তখন clarification দেয়: তাদের মতে minimalist, geometric design-এ এমন মিল স্বাভাবিক, design চূড়ান্ত করার আগে তারা intellectual property ও legal যাচাই করেছে, এবং তাদের সিদ্ধান্ত অনুযায়ী এই identifier ব্যবহারে আইনি বা নৈতিক বাধা নেই।</p><h2>Designer হিসেবে আমরা কী শিখতে পারি?</h2><ul class="article-lessons"><li>1. <strong>Rebranding মানে সব মুছে ফেলা নয়।</strong> Godrej তাদের সবচেয়ে মূল্যবান সম্পদ — signature logo-র প্রতি মানুষের আস্থা — অক্ষত রেখে তার পাশে নতুন একটি স্তর যোগ করেছে। পুরোনো equity ধ্বংস না করে নতুন কাঠামো বোঝানোই ছিল আসল কাজ।</li><li>2. <strong>Brand এখন multi-sensory।</strong> Typeface, sound, এমনকি fragrance — বড় brand-গুলো এখন প্রতিটি touchpoint-এ একই অনুভূতি তৈরি করতে চায়।</li><li>3. <strong>Simple মানেই নিরাপদ নয়।</strong> যত বেশি minimal geometric mark, তত বেশি অন্য কারো কাজের সঙ্গে মিলে যাওয়ার ঝুঁকি। Originality যাচাই এখন design process-এর অংশ, শেষ মুহূর্তের কাজ নয়।</li></ul><h2>এই সপ্তাহের practical takeaway</h2><p>পরের logo project-এ final করার আগে তিনটি কাজ করুন: (১) একই ধরনের geometric mark আছে কিনা reverse image search আর trademark database-এ খুঁজুন, (২) client-কে লিখিতভাবে জানান কোনটা বদলাচ্ছে আর কোনটা থাকছে — Godrej-কে launch-এর পর এই clarification দিতে হয়েছে, আপনি আগেই দিয়ে দিন, (৩) শুধু logo নয়, অন্তত type আর colour-এর ব্যবহারের নিয়মটাও deliver করুন। Logo একটা চিহ্ন, কিন্তু brand একটা সিস্টেম।</p><p>আজ এ পর্যন্তই। আপনার মতামত জানাতে reply করুন — পড়তে ভালো লাগবে।</p><p>— মোহাম্মদ সোহেল<br>Graphic &amp; Brand Designer<br>https://musasohel.vercel.app</p></div><div class="article-foot"><a class="back-link" href="#/newsletter">← The Outline-এ ফিরুন</a></div></div>';
+    return '<div class="news-article" lang="en"><a class="back-link" href="#/newsletter">← Back to The Outline</a><p class="meta article-kicker">The Outline — Issue #02</p><h1 tabindex="-1">Godrej didn&#x27;t change its logo — so what changed?</h1><div class="article-meta-row"><p class="meta">#02 — Godrej rebranding — 18 Dec 2026</p><div class="news-lang-toggle article-lang-toggle" role="group" aria-label="Article language"><button type="button" data-article-lang="bn" aria-pressed="false" lang="bn">বাংলা</button><button type="button" data-article-lang="en" aria-pressed="true">English</button></div></div><div class="article-body"><p>Assalamu alaikum, I&#x27;m Mohammad Sohel. In this week&#x27;s issue of The Outline, we look at the Godrej rebranding — and why it is not really a story about a new logo.</p><h2>What changed?</h2><p>In April 2026, Godrej Industries Group unveiled a new corporate identity. The context matters: in 2024, the old Godrej Group was reorganised into two separate business groups — Godrej Enterprises Group and Godrej Industries Group. The new identity belongs to the second group, whose businesses span consumer products, real estate, financial services, agriculture and chemicals.</p><p>The core pieces of the new system:</p><ul class="article-lessons"><li><strong>A new &quot;GI&quot; identifier</strong> — a geometric corporate mark aimed mainly at professional audiences such as investors, media and talent.</li><li><strong>GI Sans</strong> — the group&#x27;s own bespoke typeface.</li><li><strong>A sonic identity and a signature fragrance</strong> — the brand is now something you hear and sense, not only something you see.</li><li><strong>A new purpose line:</strong> &quot;Crafting tomorrow since 1897&quot; — heritage and ambition in a single sentence.</li></ul><p>Most importantly, the familiar Godrej signature logo has not changed. It remains the logo across consumer-facing products and services, exactly as before. The GI identifier sits alongside it at the corporate level. The identity was created by DISCO, the group&#x27;s in-house design team.</p><h2>Then came the debate</h2><p>Soon after launch, people on social media placed the GI mark next to existing logos — including the identity of an Australian creative agency — and pointed out the resemblance. Godrej responded with a clarification: in its view, such similarities are common in minimalist, geometric design; it said intellectual-property and legal checks were done before finalising the mark, and that it found no legal or ethical barrier to using it.</p><h2>What can designers learn from this?</h2><ul class="article-lessons"><li>1. <strong>Rebranding does not mean erasing everything.</strong> Godrej kept its most valuable asset — the trust attached to the signature logo — intact, and added a new layer beside it. Explaining a new structure without destroying old equity was the real job.</li><li>2. <strong>Brands are now multi-sensory.</strong> Typeface, sound, even fragrance — large brands now try to create the same feeling at every touchpoint.</li><li>3. <strong>Simple does not mean safe.</strong> The more minimal a geometric mark, the higher the risk it resembles someone else&#x27;s work. Checking originality is now part of the design process, not an afterthought.</li></ul><h2>This week&#x27;s practical takeaway</h2><p>Before finalising your next logo project, do three things: (1) search for similar geometric marks with reverse image search and trademark databases; (2) tell the client in writing what is changing and what is staying — Godrej had to issue that clarification after launch, so give yours before; and (3) deliver at least basic rules for type and colour alongside the logo. A logo is a mark, but a brand is a system.</p><p>That&#x27;s it for this week. Hit reply and tell me what you think — I would love to hear it.</p><p>— Mohammad Sohel<br>Graphic &amp; Brand Designer<br>https://musasohel.vercel.app</p><p class="article-sources">Sources: <a href="https://www.prnewswire.com/in/news-releases/godrej-industries-announces-new-purpose-and-brand-identity-sets-5-00-000-crore-ambition-by-2031--302765323.html" target="_blank" rel="noopener">PR Newswire</a>, <a href="https://www.afaqs.com/news/mktg/amid-online-comparisons-godrej-industries-clarifies-gi-logo-design-11773824" target="_blank" rel="noopener">afaqs</a>.</p></div><div class="article-foot"><a class="back-link" href="#/newsletter">← Back to The Outline</a></div></div>';
+  }
+  var currentIssue = "01";
   function renderArticle(focusTitle){
-    projectView.innerHTML = articleHtml(articleLang);
-    document.title = articleLang === "bn"
-      ? "Freepik আর নেই। পরিচিত হোন Magnific-এর সঙ্গে। \u2014 The Outline \u2014 Mohammad Sohel"
-      : "Freepik is gone. Meet Magnific. \u2014 The Outline \u2014 Mohammad Sohel";
+    projectView.innerHTML = currentIssue === "02" ? article02Html(articleLang) : articleHtml(articleLang);
+    document.title = currentIssue === "02"
+      ? (articleLang === "bn" ? "Godrej-এর লোগো বদলায়নি \u2014 The Outline \u2014 Mohammad Sohel" : "Godrej didn't change its logo \u2014 The Outline \u2014 Mohammad Sohel")
+      : (articleLang === "bn" ? "Freepik আর নেই। পরিচিত হোন Magnific-এর সঙ্গে। \u2014 The Outline \u2014 Mohammad Sohel" : "Freepik is gone. Meet Magnific. \u2014 The Outline \u2014 Mohammad Sohel");
     var btns = projectView.querySelectorAll("[data-article-lang]");
     Array.prototype.forEach.call(btns, function(btn){
       btn.addEventListener("click", function(){
@@ -2985,8 +3344,10 @@ footer{padding:0 var(--gutter) 56px}
       var h1 = projectView.querySelector("h1");
       if (h1) h1.focus({ preventScroll: true });
     }
+    initMaskedReveals(projectView);
   }
-  function showNewsletterArticle(){
+  function showNewsletterArticle(num){
+    currentIssue = num || "01";
     destroyPdfViewer();
     if (!onProject) homeScroll = window.scrollY;
     renderArticle(true);
@@ -3042,18 +3403,38 @@ footer{padding:0 var(--gutter) 56px}
     }
     if (wasProject) scrollInstantTo(homeScroll);
   }
-  function route(){
+  function routeInner(){
     var m = window.location.hash.match(/^#\/project\/([\w-]+)$/);
     if (m && showProject(m[1])) return;
     var pm = window.location.hash.match(/^#\/(resume|book)$/);
     if (pm && showPdf(pm[1])) return;
     if (window.location.hash === "#/consultation" &&
         showConsultation()) return;
-    if (window.location.hash === "#/newsletter/01" &&
-        showNewsletterArticle()) return;
+    if ((window.location.hash === "#/newsletter/01" || window.location.hash === "#/newsletter/02") &&
+        showNewsletterArticle(window.location.hash.slice(-2))) return;
     if (window.location.hash === "#/newsletter" &&
         showNewsletter()) return;
     showHome(window.location.hash.replace("#", ""));
+  }
+  var routeReady = false;
+  var lastRouteHash = null, lastRouteAt = 0;
+  function route(){
+    var hash = window.location.hash;
+    /* back/forward fires both popstate and hashchange for one
+       navigation — handle it once so the curtain wipes once */
+    var nowMs = Date.now();
+    if (hash === lastRouteHash && nowMs - lastRouteAt < 1000) return;
+    lastRouteHash = hash;
+    lastRouteAt = nowMs;
+    var targetIsPage = /^#\//.test(hash);
+    /* first load: no transition. Home anchors: smooth scroll as
+       before. Anything entering/leaving a page gets the curtain wipe. */
+    if (!routeReady || (!onProject && !targetIsPage)) {
+      routeInner();
+      afterRouteMotion();
+      return;
+    }
+    transitionTo(routeInner);
   }
   window.addEventListener("hashchange", route);
   window.addEventListener("popstate", route);
@@ -3075,51 +3456,59 @@ footer{padding:0 var(--gutter) 56px}
       if (!known) return;
       e.preventDefault();
       setHash(hash);
-      showProject(m[1]);
+      transitionTo(function(){ showProject(m[1]); });
       return;
     }
     var pm = hash.match(/^#\/(resume|book)$/);
     if (pm) {
       e.preventDefault();
       setHash(hash);
-      showPdf(pm[1]);
+      transitionTo(function(){ showPdf(pm[1]); });
       return;
     }
     if (hash === "#/consultation") {
       e.preventDefault();
       setHash(hash);
-      showConsultation();
+      transitionTo(showConsultation);
       return;
     }
-    if (hash === "#/newsletter/01") {
+    if (hash === "#/newsletter/01" || hash === "#/newsletter/02") {
       e.preventDefault();
       setHash(hash);
-      showNewsletterArticle();
+      var issueNum = hash.slice(-2);
+      transitionTo(function(){ showNewsletterArticle(issueNum); });
       return;
     }
     if (hash === "#/newsletter") {
       e.preventDefault();
       setHash(hash);
-      showNewsletter();
+      transitionTo(showNewsletter);
       return;
     }
     var anchor = hash.replace("#", "");
     if (anchor === "" || document.getElementById(anchor)) {
       e.preventDefault();
       setHash(anchor === "" ? "#top" : hash);
-      showHome(anchor || "top");
-      var briefType = a.getAttribute("data-brief");
-      if (briefType) {
-        var sel = document.getElementById("briefType");
-        if (sel) {
-          for (var i = 0; i < sel.options.length; i++) {
-            if (sel.options[i].text === briefType) { sel.selectedIndex = i; break; }
+      var goHome = function(){
+        showHome(anchor || "top");
+        var briefType = a.getAttribute("data-brief");
+        if (briefType) {
+          var sel = document.getElementById("briefType");
+          if (sel) {
+            for (var i = 0; i < sel.options.length; i++) {
+              if (sel.options[i].text === briefType) { sel.selectedIndex = i; break; }
+            }
           }
         }
-      }
+      };
+      /* leaving a page for a home anchor wipes; within home it
+         smooth-scrolls exactly as before */
+      if (onProject) transitionTo(goHome);
+      else { goHome(); afterRouteMotion(); }
     }
   });
   if (window.location.hash) route();
+  routeReady = true;
 
   /* ---- work filter ---- */
   var filterBtns = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));
