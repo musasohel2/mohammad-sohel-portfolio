@@ -1,0 +1,10 @@
+{
+  "rewrites": [
+    { "source": "/newsletter", "destination": "/index.html" },
+    { "source": "/newsletter/:issue", "destination": "/index.html" },
+    { "source": "/consultation", "destination": "/index.html" },
+    { "source": "/project/:slug", "destination": "/index.html" },
+    { "source": "/resume", "destination": "/index.html" },
+    { "source": "/book", "destination": "/index.html" }
+  ]
+}
